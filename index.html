@@ -115,7 +115,7 @@
     .row a,
     .pack b,
     .top nav a,
-    .stage h3 i {
+    .stage h3 button {
       font-family: var(--head) !important;
       font-weight: var(--hw) !important;
       font-style: var(--hs) !important
@@ -340,7 +340,8 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px 6px;
-      margin-bottom: -104px
+      margin-bottom: -104px;
+      translate: 0 var(--drop, 0px)
     }
 
     .pack {
@@ -413,7 +414,7 @@
       display: grid;
       grid-template-columns: minmax(0, 34fr) minmax(0, 37fr) minmax(0, 29fr);
       gap: clamp(20px, 2.8vw, 44px);
-      padding-block: 112px 30px;
+      padding-block: calc(112px + var(--drop, 0px)) 30px;
       align-items: center
     }
 
@@ -573,8 +574,10 @@
       height: 54px
     }
 
-    .stage h3 i {
+    .stage h3 button {
       flex: none;
+      position: relative;
+      cursor: default;
       width: 70px;
       height: 70px;
       border-radius: 50%;
@@ -587,7 +590,11 @@
       box-shadow: 0 0 0 4px #fff
     }
 
-    .stage h3 i b {
+    .stage h3 span {
+      display: none
+    }
+
+    .stage h3 button b {
       display: block;
       font-size: 31px;
       line-height: .9
@@ -719,7 +726,7 @@
 
     .simple {
       grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
-      padding-top: 142px
+      padding-top: calc(142px + var(--drop, 0px))
     }
 
     .flash {
@@ -971,6 +978,146 @@
       .gal {
         grid-template-columns: repeat(2, minmax(0, 1fr))
       }
+
+      /* game data: full width and easier to read */
+      .side:not(:has(.card + .card)) {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .card {
+        font-size: 19px;
+        padding: 28px 30px 24px
+      }
+
+      .card h3 {
+        font-size: 25px;
+        margin-bottom: 12px
+      }
+
+      .card dl div {
+        padding: 10px 0
+      }
+
+      /* stages: a fan of colour cards held by the round button, one open at a time */
+      .stages {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 74px 60px
+      }
+
+      .stage {
+        --turn: 0deg;
+        grid-area: 1/1;
+        width: calc(100% - 52px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-content: start;
+        gap: 0 24px;
+        padding: 18px 20px 26px 18px;
+        border: 3px solid var(--line);
+        border-radius: 56px 26px 26px 26px;
+        background: var(--sw);
+        box-shadow: 0 10px 26px #0006;
+        transform-origin: 53px 53px;
+        rotate: var(--turn);
+        transition: rotate .45s cubic-bezier(.2, 1.5, .4, 1)
+      }
+
+      .stage:nth-child(1) {
+        --sw: var(--night)
+      }
+
+      .stage:nth-child(2) {
+        --sw: color-mix(in srgb, var(--f1) 62%, var(--night))
+      }
+
+      .stage:nth-child(3) {
+        --sw: color-mix(in srgb, var(--f3) 62%, var(--night))
+      }
+
+      .stage[data-pos="0"] {
+        z-index: 3
+      }
+
+      .stage[data-pos="1"] {
+        --turn: -4deg;
+        z-index: 2
+      }
+
+      .stage[data-pos="2"] {
+        --turn: -8deg;
+        z-index: 1
+      }
+
+      .stage>* {
+        transition: opacity .2s
+      }
+
+      .stage:not([data-pos="0"])>* {
+        opacity: 0
+      }
+
+      .stage h3 {
+        grid-column: 1/-1;
+        height: 70px;
+        background: none;
+        padding-right: 14px
+      }
+
+      .stage h3 span {
+        display: inline;
+        margin-left: auto;
+        font: 600 16px var(--sans);
+        white-space: nowrap;
+        color: #fff
+      }
+
+      .stage h3 button {
+        cursor: pointer;
+        touch-action: manipulation
+      }
+
+      .stage h3 button::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 3px solid var(--acc);
+        animation: tapme 1.8s ease-out infinite
+      }
+
+      .stage h3 button::after {
+        content: "";
+        position: absolute;
+        right: -9px;
+        bottom: -5px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M11 7l7 7-7 7' fill='none' stroke='%2317123a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        box-shadow: 0 2px 6px #0007
+      }
+
+      .stage h3 button:active {
+        scale: .9
+      }
+
+      .stage ul {
+        margin-top: 4px;
+        align-content: start
+      }
+    }
+
+    @keyframes tapme {
+      from {
+        scale: 1;
+        opacity: .9
+      }
+
+      to {
+        scale: 1.45;
+        opacity: 0
+      }
     }
 
     @media(max-width:820px) {
@@ -1008,11 +1155,6 @@
       .lay,
       .simple {
         padding-top: 56px
-      }
-
-      .stages {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 34px
       }
 
       .simple,
@@ -1064,8 +1206,26 @@
       }
 
       .lay:not(.simple),
-      .side {
+      .side,
+      .stage {
         grid-template-columns: minmax(0, 1fr)
+      }
+
+      .side {
+        gap: 14px
+      }
+
+      .stage {
+        width: calc(100% - 34px)
+      }
+
+      .stage ul {
+        margin-top: 16px
+      }
+
+      .card {
+        font-size: 18px;
+        padding: 26px 22px 22px
       }
 
       .cut {
@@ -1198,7 +1358,7 @@
       let sid = 0;
       const seal = (up, down, a, b, f = '#ffd60a') => {const n = 's' + sid++; return `<svg viewBox="0 0 200 200" role="img" aria-label="${up} ${down}, ${a} ${b}"><polygon points="${pts}" fill="${f}"/><circle cx="100" cy="100" r="50" fill="none" stroke="#17123a" stroke-width="3"/><path id="${n}a" d="M38 100a62 62 0 0 1 124 0" fill="none"/><path id="${n}b" d="M24 100a76 76 0 0 0 152 0" fill="none"/><g fill="#17123a" text-anchor="middle" style="font:400 15px var(--head)"><text><textPath href="#${n}a" startOffset="50%">${up}</textPath></text><text><textPath href="#${n}b" startOffset="50%">${down}</textPath></text><text x="100" y="94" style="font-size:14px">${a}</text><text x="100" y="123" style="font-size:${b.length > 4 ? 16 : 27}px">${b}</text></g></svg>`};
       const acts = l => `<div class="acts">${l.map(([t, u], i) => `<a class="btn${i ? ' two' : ''}" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`;
-      const stage = (n, t, media, li) => `<section class="stage"><h3><i aria-hidden="true">stage<b>${n}</b></i>${t}</h3>${media}<ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></section>`;
+      const stage = (n, t, media, li) => `<section class="stage"><h3><button type="button" disabled aria-label="Stage ${n} of 3, ${t}. Show the next one">stage<b>${n}</b></button>${t}<span>${n} of 3</span></h3>${media}<ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></section>`;
       const fig = (k, c, fit) => `<figure${fit ? ' class="fit"' : ''}>${img(k, c)}<figcaption>${c}</figcaption></figure>`;
 
       const turn = nx => `<div class="turn"><button id="back">All games</button><button id="next">Next: ${nx.name}</button></div>`;
@@ -1298,7 +1458,7 @@
       const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
       let run = 0, cur;
       const fill = (g, nx) => {
-        const p = $('#page'); paint(document.documentElement, g); p.setAttribute('aria-labelledby', 't-' + g.id); p.innerHTML = (g.stages ? big : small)(g, nx);
+        const p = $('#page'); paint(document.documentElement, g); p.setAttribute('aria-labelledby', 't-' + g.id); p.innerHTML = (g.stages ? big : small)(g, nx); place(0);
         if (calm()) p.querySelectorAll('video').forEach(v => {v.autoplay = false; v.controls = true});
         $('#next').onclick = e => show(nx.id, 1, e.currentTarget);
         $('#back').onclick = () => {scrollTo({top: 0}); $('#t-' + g.id).focus({preventScroll: true})}
@@ -1341,9 +1501,42 @@
         q('.lay .role,.lay .lead,.lay .acts').forEach((m, i) => an(m, [{transform: 'translateX(110px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 480, delay: 330 + i * 80}));
         q('.lay .card').forEach((m, i) => an(m, [{transform: `translate(${W * .5}px,-90px) rotate(16deg)`, opacity: 0}, {transform: 'none', opacity: 1}], {duration: 640, delay: 280 + i * 120, easing: 'cubic-bezier(.2,1.25,.4,1)'}));
         q('.card dl div').forEach((m, i) => an(m, [{opacity: 0, transform: 'translateX(24px)'}, {opacity: 1, transform: 'none'}], {duration: 260, delay: 560 + i * 45}));
-        q('.stage').forEach((m, i) => {an(m, [{transform: 'translateY(150px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 620, delay: 420 + i * 110, easing: 'cubic-bezier(.2,1.25,.4,1)'}); an(m.querySelector('h3 i'), [{transform: 'scale(0) rotate(-360deg)'}, {transform: 'none'}], {duration: 640, delay: 600 + i * 110, easing: POP})});
+        q('.stage').forEach((m, i) => {an(m, [{transform: 'translateY(150px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 620, delay: 420 + i * 110, easing: 'cubic-bezier(.2,1.25,.4,1)'}); an(m.querySelector('h3 button'), [{transform: 'scale(0) rotate(-360deg)'}, {transform: 'none'}], {duration: 640, delay: 600 + i * 110, easing: POP})});
         q('.awards .seal,.ranks img').forEach((m, i) => an(m, [{scale: 0}, {scale: 1}], {duration: 460, delay: 760 + i * 80, easing: POP}))
       };
+
+      // on small screens the stages are a fan of cards: the round button turns to the next one
+      const small3 = matchMedia('(max-width:1000px)');
+      const deck = () => [...document.querySelectorAll('.stage')];
+      const place = front => deck().forEach((c, i, all) => {
+        const pos = (i - front + all.length) % all.length, back = small3.matches && pos > 0, v = c.querySelector('video');
+        c.dataset.pos = pos; c.inert = back; c.querySelector('button').disabled = !small3.matches;
+        if (v && !calm()) back ? v.pause() : v.play().catch(() => { })
+      });
+      const turnCard = step => {
+        const all = deck(), i = all.findIndex(c => c.dataset.pos === '0'), out = all[i], next = (i + step + all.length) % all.length;
+        if (!small3.matches || i < 0) return;
+        const hadFocus = out.contains(document.activeElement);
+        place(next);
+        if (hadFocus) all[next].querySelector('button').focus({preventScroll: true});
+        if (calm()) return;
+        out.getAnimations().forEach(a => a instanceof CSSTransition && a.transitionProperty === 'rotate' && a.finish());
+        if (step > 0) an(out, [{rotate: '0deg', zIndex: 5}, {rotate: '75deg', zIndex: 5, offset: .6, easing: 'steps(1)'}, {rotate: '-14deg', zIndex: 0, offset: .61}, {rotate: '-8deg', zIndex: 1}], {duration: 620, easing: 'cubic-bezier(.5,0,.7,.6)'});
+        else an(all[next], [{rotate: '75deg', zIndex: 5}, {rotate: '0deg', zIndex: 5}], {duration: 420});
+        an(all[next].querySelector('h3 button'), [{scale: 1}, {scale: .8, offset: .3}, {scale: 1.15, offset: .7}, {scale: 1}], {duration: 380})
+      };
+      small3.addEventListener('change', () => place(0));
+      {
+        let x0 = null, y0;
+        const p = $('#page');
+        p.addEventListener('click', e => {if (e.target.closest('.stage h3 button')) turnCard(1)});
+        p.addEventListener('touchstart', e => {x0 = e.target.closest('.stage') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY}, {passive: true});
+        p.addEventListener('touchend', e => {
+          if (x0 === null) return;
+          const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) turnCard(dx < 0 ? 1 : -1)
+        }, {passive: true})
+      }
 
       const show = (id, user, from) => {
         const g = G.find(x => x.id === id) || G[0], p = $('#page'), nx = G[(G.indexOf(g) + 1) % G.length], me = ++run;
@@ -1355,7 +1548,7 @@
         if (calm()) {cur = g; paper(g); fill(g, nx); return go()}
         document.querySelectorAll('.fly,.spark,#waves i').forEach(e => e.remove());
         launch(from, g);
-        const old = p.firstElementChild; old.getAnimations({subtree: true}).forEach(a => a.finish());
+        const old = p.firstElementChild; old.getAnimations({subtree: true}).forEach(a => a.effect.getComputedTiming().endTime < Infinity && a.finish());
         old.animate([{transform: 'none', opacity: 1}, {transform: 'translateY(70px) scale(.94)', opacity: 0}], {duration: 300, delay: 60, easing: 'ease-in', fill: 'forwards'});
         setTimeout(() => {if (me !== run) return; cur = g; fill(g, nx); go(); enter()}, innerWidth <= 820 ? 330 : 500)
       };
@@ -1375,7 +1568,15 @@
         // caption rides on the right part of the same curve
         const B = (p0, p1, p2, p3, t) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
         const P = []; for (let t = .54; t <= .985; t += .02)P.push(B(0, c[0], c[2], W, t).toFixed(1) + ' ' + (B(y0, c[1], c[3], y1, t) - 16).toFixed(1));
-        $('#tp').setAttribute('d', n ? '' : 'M' + P.join('L'))
+        $('#tp').setAttribute('d', n ? '' : 'M' + P.join('L'));
+        // push the round games down until every one of them clears the curve and its caption
+        const drop0 = parseFloat(s.style.getPropertyValue('--drop')) || 0, A0 = s.getBoundingClientRect(), G0 = $('#packs').getBoundingClientRect();
+        const curveY = x => {let t = 0; while (t < 1 && B(0, c[0], c[2], W, t) < x) t += .01; return B(y0, c[1], c[3], y1, t)};
+        const need = n ? 0 : Math.max(0, ...[...document.querySelectorAll('.pack')].slice(0, 3).map(k => {
+          const w = k.querySelector('.art').offsetWidth, left = G0.left - A0.left + k.offsetLeft + (k.offsetWidth - w) / 2;
+          return curveY(left) + 16 - (G0.top - A0.top - drop0 + k.offsetTop + parseFloat(getComputedStyle(k).getPropertyValue('--y')))
+        }));
+        s.style.setProperty('--drop', Math.ceil(need) + 'px')
       };
       const ro = new ResizeObserver(draw); ro.observe($('#ad'));
       show(location.hash.slice(1), 0);
